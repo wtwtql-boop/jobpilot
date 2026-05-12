@@ -1,0 +1,28 @@
+# JobPilot Backend · 编排层依赖
+# Python 3.10+
+
+# ---- 编排层（必需） ----
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+sse-starlette>=2.0.0
+python-multipart>=0.0.9
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+
+# ---- resume_parse 模块（必需，无 Key 时走启发式） ----
+anthropic>=0.42.0
+httpx>=0.28.0
+
+# ---- job_rag 模块（默认 local backend，零外部依赖即可跑） ----
+# 可选启用：把下面注释打开
+# chromadb>=0.5.0          # 持久化向量库（JOB_RAG_VECTOR_BACKEND=chroma）
+# browser-use>=0.1.0       # 公网 JD 抓取（JOB_RAG_ENABLE_BROWSER_USE=1）
+# playwright>=1.40.0       # browser-use 依赖
+
+# ---- resume_optimizer 模块（核心仅依赖 pydantic，渲染/解析依赖按需） ----
+# 可选启用：
+# PyPDF2>=3.0.0            # PDF 解析
+# python-docx>=1.0.0       # Word 解析
+# beautifulsoup4>=4.12.0   # HTML 解析
+# weasyprint>=60.0         # PDF 渲染

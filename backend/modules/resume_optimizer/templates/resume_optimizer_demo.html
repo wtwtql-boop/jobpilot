@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 简历优化系统 - Resume Optimizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        accent: {
+                            cyan: '#06b6d4',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899',
+                            amber: '#f59e0b',
+                            emerald: '#10b981',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.5s ease-out forwards',
+                        'fade-in': 'fadeIn 0.6s ease-out forwards',
+                        'scale-in': 'scaleIn 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(-20px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scaleIn: {
+                            '0%': { transform: 'scale(0.9)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+        }
+        .typing-effect::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        .compare-slider {
+            position: relative;
+            overflow: hidden;
+        }
+        .compare-slider::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, #3b82f6, transparent);
+            z-index: 10;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #3b82f6, #8b5cf6, #ec4899);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-200 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
+                        <i class="fas fa-wand-magic-sparkles text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-accent-purple bg-clip-text text-transparent">
+                        Resume Optimizer
+                    </span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-600 hover:text-primary-600 transition-colors">功能特性</a>
+                    <a href="#styles" class="text-gray-600 hover:text-primary-600 transition-colors">优化风格</a>
+                    <a href="#demo" class="text-gray-600 hover:text-primary-600 transition-colors">实时演示</a>
+                    <a href="#process" class="text-gray-600 hover:text-primary-600 transition-colors">优化流程</a>
+                </div>
+                <button class="bg-primary-600 text-white px-6 py-2 rounded-full hover:bg-primary-700 transition-all hover:shadow-lg">
+                    开始优化
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-accent-purple/5"></div>
+        <div class="absolute top-20 right-0 w-96 h-96 bg-primary-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-accent-purple/20 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-pulse-slow" style="animation-delay: 1s;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center space-x-2 bg-white/60 backdrop-blur px-4 py-2 rounded-full border border-primary-200 mb-8 animate-fade-in">
+                    <span class="w-2 h-2 bg-accent-emerald rounded-full animate-pulse"></span>
+                    <span class="text-sm text-gray-600">基于大语言模型的智能简历优化系统</span>
+                </div>
+
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight animate-fade-in" style="animation-delay: 0.1s;">
+                    让 AI 为你的简历
+                    <span class="bg-gradient-to-r from-primary-600 via-accent-purple to-accent-pink bg-clip-text text-transparent">
+                        注入竞争力
+                    </span>
+                </h1>
+
+                <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto animate-fade-in" style="animation-delay: 0.2s;">
+                    针对目标岗位定向优化，支持大厂风、科研风、产品风等多种风格，
+                    结合 SFT / DPO / GRPO 技术，精准匹配职位需求
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in" style="animation-delay: 0.3s;">
+                    <button class="group bg-primary-600 text-white px-8 py-4 rounded-full font-semibold hover:bg-primary-700 transition-all hover:shadow-xl hover:shadow-primary-500/30 flex items-center space-x-2">
+                        <span>立即体验</span>
+                        <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button class="bg-white text-gray-700 px-8 py-4 rounded-full font-semibold border border-gray-300 hover:border-primary-300 hover:bg-primary-50 transition-all flex items-center space-x-2">
+                        <i class="fas fa-play-circle text-primary-600"></i>
+                        <span>查看演示</span>
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-8 mt-16 max-w-2xl mx-auto animate-fade-in" style="animation-delay: 0.4s;">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-gray-900">5+</div>
+                        <div class="text-sm text-gray-500 mt-1">优化风格</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-gray-900">85%</div>
+                        <div class="text-sm text-gray-500 mt-1">匹配度提升</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-gray-900">10s</div>
+                        <div class="text-sm text-gray-500 mt-1">优化耗时</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">核心功能特性</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">基于先进的 LLM 技术，提供全方位的简历优化能力</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-primary-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-primary-600 transition-colors">
+                        <i class="fas fa-bullseye text-2xl text-primary-600 group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">定向岗位匹配</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        解析职位描述，提取关键技能和要求，智能计算简历与岗位的匹配分数
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-accent-purple/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-purple transition-colors">
+                        <i class="fas fa-palette text-2xl text-accent-purple group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">多风格优化</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        支持大厂风、科研风、产品风、算法岗风、后端岗风等多种专业风格
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-accent-emerald/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-emerald transition-colors">
+                        <i class="fas fa-chart-line text-2xl text-accent-emerald group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">量化成果增强</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        自动识别并增强项目描述中的量化指标，突出业务影响和技术深度
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-accent-pink/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-pink transition-colors">
+                        <i class="fas fa-robot text-2xl text-accent-pink group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">LLM 增强技术</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        结合 SFT、DPO、GRPO 等先进训练技术，生成高质量的职业描述
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-accent-amber/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-amber transition-colors">
+                        <i class="fas fa-code text-2xl text-accent-amber group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">HTML/Markdown 输出</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        直接生成精美的 HTML 简历或 Markdown 格式，支持一键导出和分享
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-gray-50 rounded-2xl p-8 card-hover group">
+                    <div class="w-14 h-14 bg-accent-cyan/10 rounded-xl flex items-center justify-center mb-6 group-hover:bg-accent-cyan transition-colors">
+                        <i class="fas fa-lightbulb text-2xl text-accent-cyan group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">智能改进建议</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        基于岗位匹配分析，提供针对性的技能提升和简历改进建议
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Styles Showcase -->
+    <section id="styles" class="py-20 bg-gradient-to-b from-gray-50 to-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">五种优化风格</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">针对不同岗位类型，定制化优化策略</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <!-- Big Tech Style -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-transparent hover:border-primary-500 transition-all cursor-pointer group" onclick="selectStyle('big_tech')">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-building text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">大厂风</h3>
+                    <p class="text-sm text-gray-600 mb-4">Big Tech</p>
+                    <ul class="text-sm text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-primary-500 mr-2"></i>强调技术深度</li>
+                        <li class="flex items-center"><i class="fas fa-check text-primary-500 mr-2"></i>量化成果突出</li>
+                        <li class="flex items-center"><i class="fas fa-check text-primary-500 mr-2"></i>系统架构能力</li>
+                    </ul>
+                </div>
+
+                <!-- Research Style -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-transparent hover:border-accent-purple transition-all cursor-pointer group" onclick="selectStyle('research')">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-flask text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">科研风</h3>
+                    <p class="text-sm text-gray-600 mb-4">Research</p>
+                    <ul class="text-sm text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-accent-purple mr-2"></i>论文专利突出</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-purple mr-2"></i>研究方法展示</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-purple mr-2"></i>学术贡献强调</li>
+                    </ul>
+                </div>
+
+                <!-- Product Style -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-transparent hover:border-accent-pink transition-all cursor-pointer group" onclick="selectStyle('product')">
+                    <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-cube text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">产品风</h3>
+                    <p class="text-sm text-gray-600 mb-4">Product</p>
+                    <ul class="text-sm text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-accent-pink mr-2"></i>用户思维展示</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-pink mr-2"></i>数据驱动决策</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-pink mr-2"></i>跨部门协作</li>
+                    </ul>
+                </div>
+
+                <!-- Algorithm Style -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-transparent hover:border-accent-emerald transition-all cursor-pointer group" onclick="selectStyle('algorithm')">
+                    <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-brain text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">算法岗风</h3>
+                    <p class="text-sm text-gray-600 mb-4">Algorithm</p>
+                    <ul class="text-sm text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-accent-emerald mr-2"></i>模型优化突出</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-emerald mr-2"></i>竞赛成绩展示</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-emerald mr-2"></i>数学基础强调</li>
+                    </ul>
+                </div>
+
+                <!-- Backend Style -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-transparent hover:border-accent-amber transition-all cursor-pointer group" onclick="selectStyle('backend')">
+                    <div class="w-16 h-16 bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-server text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">后端岗风</h3>
+                    <p class="text-sm text-gray-600 mb-4">Backend</p>
+                    <ul class="text-sm text-gray-500 space-y-2">
+                        <li class="flex items-center"><i class="fas fa-check text-accent-amber mr-2"></i>架构设计能力</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-amber mr-2"></i>高并发经验</li>
+                        <li class="flex items-center"><i class="fas fa-check text-accent-amber mr-2"></i>中间件熟练度</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo -->
+    <section id="demo" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">实时优化演示</h2>
+                <p class="text-gray-600">选择风格，查看简历优化前后对比</p>
+            </div>
+
+            <!-- Style Selector -->
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
+                <button onclick="selectStyle('big_tech')" id="btn-big_tech" class="style-btn px-6 py-3 rounded-full font-medium transition-all bg-primary-600 text-white shadow-lg">
+                    <i class="fas fa-building mr-2"></i>大厂风
+                </button>
+                <button onclick="selectStyle('research')" id="btn-research" class="style-btn px-6 py-3 rounded-full font-medium transition-all bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    <i class="fas fa-flask mr-2"></i>科研风
+                </button>
+                <button onclick="selectStyle('product')" id="btn-product" class="style-btn px-6 py-3 rounded-full font-medium transition-all bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    <i class="fas fa-cube mr-2"></i>产品风
+                </button>
+                <button onclick="selectStyle('algorithm')" id="btn-algorithm" class="style-btn px-6 py-3 rounded-full font-medium transition-all bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    <i class="fas fa-brain mr-2"></i>算法岗风
+                </button>
+                <button onclick="selectStyle('backend')" id="btn-backend" class="style-btn px-6 py-3 rounded-full font-medium transition-all bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    <i class="fas fa-server mr-2"></i>后端岗风
+                </button>
+            </div>
+
+            <!-- Comparison View -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Original Resume -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold flex items-center">
+                            <i class="fas fa-file-alt text-gray-400 mr-2"></i>
+                            原始简历
+                        </h3>
+                        <span class="px-3 py-1 bg-gray-200 text-gray-600 rounded-full text-sm">匹配度: 45%</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-sm font-mono text-sm text-gray-600 space-y-4" id="original-content">
+                        <div class="border-b pb-4">
+                            <h4 class="font-bold text-gray-900 text-lg">张三</h4>
+                            <p class="text-gray-500">全栈工程师 | 5年经验</p>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">项目经历</h5>
+                            <div class="space-y-3">
+                                <div class="pl-4 border-l-2 border-gray-200">
+                                    <p class="font-medium">电商平台开发</p>
+                                    <p class="text-gray-500 mt-1">负责前后端开发，使用 React 和 Node.js</p>
+                                </div>
+                                <div class="pl-4 border-l-2 border-gray-200">
+                                    <p class="font-medium">数据可视化系统</p>
+                                    <p class="text-gray-500 mt-1">开发了数据展示页面，优化了加载速度</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">技能</h5>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">JavaScript</span>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">Python</span>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">React</span>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">MySQL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimized Resume -->
+                <div class="bg-gradient-to-br from-primary-50 to-accent-purple/5 rounded-2xl p-6 border border-primary-200">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold flex items-center text-primary-700">
+                            <i class="fas fa-magic text-primary-500 mr-2"></i>
+                            AI 优化后
+                        </h3>
+                        <span class="px-3 py-1 bg-accent-emerald/20 text-accent-emerald rounded-full text-sm font-medium" id="match-score">匹配度: 85%</span>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-md font-mono text-sm text-gray-600 space-y-4" id="optimized-content">
+                        <div class="border-b pb-4">
+                            <h4 class="font-bold text-gray-900 text-lg">张三</h4>
+                            <p class="text-primary-600 font-medium" id="optimized-title">高级后端工程师 | 分布式系统专家</p>
+                            <p class="text-gray-500 mt-2 text-xs leading-relaxed" id="optimized-summary">
+                                5年互联网大厂后端开发经验，专注高并发系统设计与微服务架构。主导过日活千万级电商平台的架构升级，将核心接口响应时间从 200ms 降至 50ms。
+                            </p>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">项目经历</h5>
+                            <div class="space-y-3" id="optimized-projects">
+                                <div class="pl-4 border-l-2 border-primary-300">
+                                    <p class="font-medium text-gray-900">电商平台架构重构</p>
+                                    <p class="text-gray-600 mt-1 text-xs leading-relaxed">
+                                        • 设计并落地微服务架构拆分，将单体应用拆分为 50+ 独立服务<br>
+                                        • 引入 Kafka 消息队列，实现订单峰值 10万QPS 的稳定处理<br>
+                                        • 主导 Redis 集群优化，缓存命中率提升至 99.5%，DB 负载降低 60%
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-gray-800 mb-2">技能</h5>
+                            <div class="flex flex-wrap gap-2" id="optimized-skills">
+                                <span class="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-medium">Java</span>
+                                <span class="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-medium">Spring Cloud</span>
+                                <span class="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-medium">Kubernetes</span>
+                                <span class="px-2 py-1 bg-primary-100 text-primary-700 rounded text-xs font-medium">Redis</span>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">JavaScript</span>
+                                <span class="px-2 py-1 bg-gray-100 rounded text-xs">React</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Changes Timeline -->
+            <div class="mt-12 bg-gray-50 rounded-2xl p-8">
+                <h3 class="text-lg font-semibold mb-6 flex items-center">
+                    <i class="fas fa-list-check text-primary-600 mr-2"></i>
+                    优化变更记录
+                </h3>
+                <div class="relative" id="changes-timeline">
+                    <div class="timeline-line"></div>
+                    <div class="space-y-6" id="changes-list">
+                        <!-- Changes will be populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Flow -->
+    <section id="process" class="py-20 bg-gradient-to-b from-white to-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">优化流程</h2>
+                <p class="text-gray-600">从简历解析到最终输出的完整流程</p>
+            </div>
+
+            <div class="relative">
+                <!-- Connection Line -->
+                <div class="hidden lg:block absolute top-1/2 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 via-accent-purple to-accent-pink transform -translate-y-1/2 rounded-full"></div>
+
+                <div class="grid lg:grid-cols-5 gap-8">
+                    <!-- Step 1 -->
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-primary-200 relative z-10 card-hover">
+                            <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center text-white font-bold text-lg mb-4 mx-auto">1</div>
+                            <h3 class="text-center font-semibold mb-2">简历解析</h3>
+                            <p class="text-sm text-gray-600 text-center">解析 HTML/Markdown/PDF 简历，提取结构化数据</p>
+                            <div class="mt-4 flex justify-center">
+                                <i class="fas fa-file-import text-3xl text-primary-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-primary-200 relative z-10 card-hover">
+                            <div class="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center text-white font-bold text-lg mb-4 mx-auto">2</div>
+                            <h3 class="text-center font-semibold mb-2">岗位分析</h3>
+                            <p class="text-sm text-gray-600 text-center">提取职位描述中的技能要求、经验要求和关键词</p>
+                            <div class="mt-4 flex justify-center">
+                                <i class="fas fa-magnifying-glass text-3xl text-primary-300"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-accent-purple/30 relative z-10 card-hover">
+                            <div class="w-12 h-12 bg-accent-purple rounded-full flex items-center justify-center text-white font-bold text-lg mb-4 mx-auto">3</div>
+                            <h3 class="text-center font-semibold mb-2">匹配计算</h3>
+                            <p class="text-sm text-gray-600 text-center">计算当前匹配度，识别技能缺口和优化空间</p>
+                            <div class="mt-4 flex justify-center">
+                                <i class="fas fa-calculator text-3xl text-accent-purple/30"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-accent-purple/30 relative z-10 card-hover">
+                            <div class="w-12 h-12 bg-accent-purple rounded-full flex items-center justify-center text-white font-bold text-lg mb-4 mx-auto">4</div>
+                            <h3 class="text-center font-semibold mb-2">风格优化</h3>
+                            <p class="text-sm text-gray-600 text-center">应用选定的风格模板，LLM 增强项目描述</p>
+                            <div class="mt-4 flex justify-center">
+                                <i class="fas fa-wand-magic text-3xl text-accent-purple/30"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="relative">
+                        <div class="bg-white rounded-2xl p-6 shadow-lg border-2 border-accent-pink/30 relative z-10 card-hover">
+                            <div class="w-12 h-12 bg-accent-pink rounded-full flex items-center justify-center text-white font-bold text-lg mb-4 mx-auto">5</div>
+                            <h3 class="text-center font-semibold mb-2">输出生成</h3>
+                            <p class="text-sm text-gray-600 text-center">生成优化后的 HTML/Markdown 简历和变更报告</p>
+                            <div class="mt-4 flex justify-center">
+                                <i class="fas fa-file-export text-3xl text-accent-pink/30"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LLM Tech Section -->
+    <section class="py-20 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6">先进的 LLM 增强技术</h2>
+                    <p class="text-gray-400 mb-8 leading-relaxed">
+                        我们结合多种前沿技术，确保生成的简历内容既专业又贴合目标岗位
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-accent-emerald/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-graduation-cap text-accent-emerald text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">SFT (监督微调)</h3>
+                                <p class="text-gray-400 text-sm">基于高质量简历样本进行微调，学习专业的表达方式</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-accent-purple/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-scale-balanced text-accent-purple text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">DPO (直接偏好优化)</h3>
+                                <p class="text-gray-400 text-sm">对比学习 HR 偏好的简历，优化输出质量</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4">
+                            <div class="w-12 h-12 bg-accent-pink/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-trophy text-accent-pink text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg mb-1">GRPO (组相对策略优化)</h3>
+                                <p class="text-gray-400 text-sm">基于群体排名反馈，持续提升生成质量</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary-500 to-accent-purple rounded-3xl blur-3xl opacity-20"></div>
+                    <div class="relative bg-gray-800 rounded-2xl p-8 border border-gray-700">
+                        <div class="flex items-center space-x-2 mb-6">
+                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                            <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        </div>
+                        <div class="space-y-4 font-mono text-sm">
+                            <div class="text-gray-400"># 简历优化模型训练流程</div>
+                            <div><span class="text-accent-purple">class</span> <span class="text-accent-cyan">ResumeOptimizer</span>:</div>
+                            <div class="pl-4">
+                                <span class="text-accent-purple">def</span> <span class="text-yellow-400">__init__</span>(<span class="text-orange-400">self</span>):
+                            </div>
+                            <div class="pl-8 text-gray-300">
+                                <span class="text-gray-500"># SFT: 监督微调阶段</span><br>
+                                self.sft_model = load_sft_checkpoint()<br><br>
+                                <span class="text-gray-500"># DPO: 偏好优化</span><br>
+                                self.dpo_trainer = DPOTrainer()<br><br>
+                                <span class="text-gray-500"># GRPO: 强化学习优化</span><br>
+                                self.grpo_policy = GroupRelativePolicy()
+                            </div>
+                            <div class="pl-4">
+                                <span class="text-accent-purple">async def</span> <span class="text-yellow-400">optimize</span>(<span class="text-orange-400">self</span>, resume, job):
+                            </div>
+                            <div class="pl-8 text-gray-300">
+                                <span class="text-gray-500"># 生成优化后的简历内容</span><br>
+                                optimized = <span class="text-accent-purple">await</span> self.llm_enhancer.enhance(<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;resume,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;style=<span class="text-green-400">'big_tech'</span>,<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;target_job=job<br>
+                                )
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-3 mb-4 md:mb-0">
+                    <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
+                        <i class="fas fa-wand-magic-sparkles text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">Resume Optimizer</span>
+                </div>
+                <div class="text-gray-500 text-sm">
+                    Powered by Browser-Use Framework | Built with modern Python & LLM technology
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Style data
+        const styleData = {
+            big_tech: {
+                title: '高级后端工程师 | 分布式系统专家',
+                summary: '5年互联网大厂后端开发经验，专注高并发系统设计与微服务架构。主导过日活千万级电商平台的架构升级，将核心接口响应时间从 200ms 降至 50ms。',
+                matchScore: '85%',
+                projects: [
+                    {
+                        name: '电商平台架构重构',
+                        desc: `• 设计并落地微服务架构拆分，将单体应用拆分为 50+ 独立服务<br>
+• 引入 Kafka 消息队列，实现订单峰值 10万QPS 的稳定处理<br>
+• 主导 Redis 集群优化，缓存命中率提升至 99.5%，DB 负载降低 60%`
+                    }
+                ],
+                skills: ['Java', 'Spring Cloud', 'Kubernetes', 'Redis', 'JavaScript', 'React'],
+                skillClasses: ['bg-primary-100 text-primary-700', 'bg-primary-100 text-primary-700', 'bg-primary-100 text-primary-700', 'bg-primary-100 text-primary-700', 'bg-gray-100', 'bg-gray-100'],
+                changes: [
+                    { type: '添加个人总结', desc: '新增大厂风格的个人总结，突出技术深度和影响力', icon: 'fa-user', color: 'primary' },
+                    { type: '项目描述增强', desc: '使用 STAR 法则重构项目描述，强调量化成果和业务影响', icon: 'fa-project-diagram', color: 'primary' },
+                    { type: '技能列表优化', desc: '将 Java、Spring Cloud 等核心技能前置，删除不相关技能', icon: 'fa-list', color: 'primary' },
+                    { type: '关键词匹配', desc: '添加微服务、高并发、分布式等岗位关键词', icon: 'fa-key', color: 'accent-purple' }
+                ]
+            },
+            research: {
+                title: '算法研究员 | 机器学习博士',
+                summary: '清华大学计算机博士，专注深度学习和计算机视觉研究。在 NeurIPS、CVPR 等顶级会议发表论文 8 篇，申请专利 5 项。主导研发的目标检测算法在 COCO 数据集上达到 SOTA 水平。',
+                matchScore: '92%',
+                projects: [
+                    {
+                        name: '高效目标检测算法研究',
+                        desc: `• 提出新型注意力机制，在 mAP 提升 3.2% 的同时降低 40% 计算量<br>
+• 研究成果发表于 CVPR 2024 (Oral Presentation)<br>
+• 开源代码获得 GitHub 3.2k+ Stars，被多家大厂采用`
+                    }
+                ],
+                skills: ['Deep Learning', 'PyTorch', 'Computer Vision', 'Python', 'TensorFlow', 'CUDA'],
+                skillClasses: ['bg-accent-purple/20 text-accent-purple', 'bg-accent-purple/20 text-accent-purple', 'bg-accent-purple/20 text-accent-purple', 'bg-accent-purple/20 text-accent-purple', 'bg-gray-100', 'bg-gray-100'],
+                changes: [
+                    { type: '学术成果突出', desc: '添加论文发表和专利申请信息，展示研究能力', icon: 'fa-file-lines', color: 'purple' },
+                    { type: '研究方法描述', desc: '详细描述研究方法和实验设计过程', icon: 'fa-flask', color: 'purple' },
+                    { type: '开源贡献展示', desc: '突出 GitHub 项目和技术社区影响力', icon: 'fa-github', color: 'purple' },
+                    { type: '引用指标量化', desc: '添加论文引用次数和项目 Star 数等量化指标', icon: 'fa-chart-bar', color: 'accent-pink' }
+                ]
+            },
+            product: {
+                title: '产品经理 | 数据驱动决策者',
+                summary: '5年 B 端产品经验，擅长从 0 到 1 搭建企业级 SaaS 产品。主导的数据中台产品服务 500+ 企业客户，ARR 从 0 增长至 5000 万。具备强烈的用户思维和数据分析能力。',
+                matchScore: '88%',
+                projects: [
+                    {
+                        name: '企业数据中台产品',
+                        desc: `• 通过用户调研识别 15+ 痛点，设计数据可视化解决方案<br>
+• 产品上线 6 个月即获得 200+ 付费客户，NPS 评分 65<br>
+• 建立数据埋点体系，通过 A/B 测试将转化率提升 35%`
+                    }
+                ],
+                skills: ['Product Design', 'Data Analysis', 'SQL', 'Figma', 'User Research', 'Agile'],
+                skillClasses: ['bg-accent-pink/20 text-accent-pink', 'bg-accent-pink/20 text-accent-pink', 'bg-accent-pink/20 text-accent-pink', 'bg-accent-pink/20 text-accent-pink', 'bg-gray-100', 'bg-gray-100'],
+                changes: [
+                    { type: '用户思维强化', desc: '添加用户调研和需求分析过程描述', icon: 'fa-users', color: 'pink' },
+                    { type: '数据驱动展示', desc: '用具体数据支撑产品决策和成果', icon: 'fa-chart-line', color: 'pink' },
+                    { type: '业务影响量化', desc: '强调 ARR、NPS、转化率等核心业务指标', icon: 'fa-sack-dollar', color: 'pink' },
+                    { type: '跨部门协作', desc: '展示与研发、设计、运营的协作经验', icon: 'fa-handshake', color: 'accent-purple' }
+                ]
+            },
+            algorithm: {
+                title: '算法工程师 | 推荐系统专家',
+                summary: 'ACM-ICPC 区域赛金牌得主，专注推荐系统和深度学习。在某大厂负责推荐算法优化，通过改进 CTR 模型将广告收入提升 25%。熟悉大规模分布式训练和模型压缩技术。',
+                matchScore: '90%',
+                projects: [
+                    {
+                        name: '推荐系统算法优化',
+                        desc: `• 设计深度兴趣网络 (DIN) 改进版，AUC 提升 2.1%<br>
+• 实现模型量化压缩，推理延迟降低 60%，内存占用减少 45%<br>
+• 搭建离线评估平台，迭代效率提升 3 倍`
+                    }
+                ],
+                skills: ['Machine Learning', 'PyTorch', 'TensorFlow', 'Spark', 'Deep Learning', 'C++'],
+                skillClasses: ['bg-accent-emerald/20 text-accent-emerald', 'bg-accent-emerald/20 text-accent-emerald', 'bg-accent-emerald/20 text-accent-emerald', 'bg-accent-emerald/20 text-accent-emerald', 'bg-gray-100', 'bg-gray-100'],
+                changes: [
+                    { type: '竞赛成绩展示', desc: '突出 ACM-ICPC 金牌等算法竞赛成绩', icon: 'fa-trophy', color: 'emerald' },
+                    { type: '模型优化细节', desc: '详细描述算法改进和模型架构设计', icon: 'fa-brain', color: 'emerald' },
+                    { type: '工程能力强调', desc: '展示分布式训练和大规模数据处理经验', icon: 'fa-server', color: 'emerald' },
+                    { type: '业务指标关联', desc: '将算法指标与业务指标（收入、DAU）关联', icon: 'fa-link', color: 'accent-amber' }
+                ]
+            },
+            backend: {
+                title: '高级后端工程师 | 云原生架构师',
+                summary: '6年后端开发经验，专注云原生架构和 DevOps 实践。主导公司核心服务上云迁移，实现 99.99% SLA。精通 Kubernetes、Istio 服务网格和可观测性体系搭建。',
+                matchScore: '87%',
+                projects: [
+                    {
+                        name: '核心业务云原生改造',
+                        desc: `• 设计零停机迁移方案，完成 100+ 服务容器化改造<br>
+• 搭建 Istio 服务网格，实现流量灰度和熔断降级<br>
+• 构建 Prometheus + Grafana 监控体系，MTTR 从 30min 降至 5min`
+                    }
+                ],
+                skills: ['Go', 'Kubernetes', 'Microservices', 'Docker', 'MySQL', 'Redis'],
+                skillClasses: ['bg-accent-amber/20 text-accent-amber', 'bg-accent-amber/20 text-accent-amber', 'bg-accent-amber/20 text-accent-amber', 'bg-accent-amber/20 text-accent-amber', 'bg-gray-100', 'bg-gray-100'],
+                changes: [
+                    { type: '架构能力展示', desc: '详细描述系统架构设计和技术选型过程', icon: 'fa-sitemap', color: 'amber' },
+                    { type: '高可用强调', desc: '突出 SLA、容错设计和灾备方案', icon: 'fa-shield-alt', color: 'amber' },
+                    { type: '云原生技术栈', desc: '展示 K8s、Service Mesh、GitOps 等技能', icon: 'fa-cloud', color: 'amber' },
+                    { type: '可观测性体系', desc: '描述监控、日志、追踪系统的搭建经验', icon: 'fa-eye', color: 'accent-cyan' }
+                ]
+            }
+        };
+
+        // Current selected style
+        let currentStyle = 'big_tech';
+
+        function selectStyle(style) {
+            currentStyle = style;
+            const data = styleData[style];
+
+            // Update button states
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.classList.remove('bg-primary-600', 'bg-accent-purple', 'bg-accent-pink', 'bg-accent-emerald', 'bg-accent-amber', 'text-white', 'shadow-lg');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+
+            const btnColors = {
+                big_tech: 'bg-primary-600',
+                research: 'bg-accent-purple',
+                product: 'bg-accent-pink',
+                algorithm: 'bg-accent-emerald',
+                backend: 'bg-accent-amber'
+            };
+
+            const activeBtn = document.getElementById(`btn-${style}`);
+            activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            activeBtn.classList.add(btnColors[style], 'text-white', 'shadow-lg');
+
+            // Update content with animation
+            const optimizedContent = document.getElementById('optimized-content');
+            optimizedContent.style.opacity = '0';
+
+            setTimeout(() => {
+                // Update title and summary
+                document.getElementById('optimized-title').textContent = data.title;
+                document.getElementById('optimized-summary').textContent = data.summary;
+                document.getElementById('match-score').textContent = `匹配度: ${data.matchScore}`;
+
+                // Update projects
+                const projectsHtml = data.projects.map(p => `
+                    <div class="pl-4 border-l-2 border-${getStyleColor(style)}-300">
+                        <p class="font-medium text-gray-900">${p.name}</p>
+                        <p class="text-gray-600 mt-1 text-xs leading-relaxed">${p.desc}</p>
+                    </div>
+                `).join('');
+                document.getElementById('optimized-projects').innerHTML = projectsHtml;
+
+                // Update skills
+                const skillsHtml = data.skills.map((skill, i) => `
+                    <span class="px-2 py-1 ${data.skillClasses[i]} rounded text-xs ${i < 4 ? 'font-medium' : ''}">${skill}</span>
+                `).join('');
+                document.getElementById('optimized-skills').innerHTML = skillsHtml;
+
+                // Update changes timeline
+                const changesHtml = data.changes.map((change, i) => `
+                    <div class="relative flex items-start space-x-4 animate-slide-in" style="animation-delay: ${i * 0.1}s">
+                        <div class="w-12 h-12 bg-${change.color}-100 rounded-full flex items-center justify-center flex-shrink-0 border-4 border-gray-50">
+                            <i class="fas ${change.icon} text-${change.color}-600"></i>
+                        </div>
+                        <div class="flex-1 bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                            <h4 class="font-semibold text-gray-900 mb-1">${change.type}</h4>
+                            <p class="text-sm text-gray-600">${change.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('changes-list').innerHTML = changesHtml;
+
+                optimizedContent.style.opacity = '1';
+            }, 200);
+        }
+
+        function getStyleColor(style) {
+            const colors = {
+                big_tech: 'primary',
+                research: 'accent-purple',
+                product: 'accent-pink',
+                algorithm: 'accent-emerald',
+                backend: 'accent-amber'
+            };
+            return colors[style];
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            selectStyle('big_tech');
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobPilot · AI 求职辅助系统</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome 图标 -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  />
+
+  <!-- Markdown 渲染 -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Mermaid 架构图 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+  <!-- 应用统一样式 -->
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <!-- 顶部移动端操作栏（窄屏可见） -->
+  <header class="mobile-topbar" id="mobileTopbar">
+    <button class="icon-btn" id="menuToggle" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="mobile-brand">
+      <span class="brand-logo"><i class="fas fa-paper-plane"></i></span>
+      <span class="brand-name">JobPilot</span>
+    </div>
+    <button class="icon-btn" id="resumeToggle" aria-label="简历">
+      <i class="fas fa-file-lines"></i>
+    </button>
+  </header>
+
+  <!-- 应用外壳：左侧边栏 / 中主工作区 / 右简历面板 -->
+  <div class="app-shell" id="appShell">
+    <!-- ============ 左侧边栏 ============ -->
+    <aside class="sidebar" id="sidebar">
+      <!-- 品牌 -->
+      <div class="sidebar-brand">
+        <span class="brand-logo"><i class="fas fa-paper-plane"></i></span>
+        <div class="brand-text">
+          <div class="brand-name">JobPilot</div>
+          <div class="brand-tag">AI 求职辅助 Agent</div>
+        </div>
+      </div>
+
+      <!-- 新建会话 -->
+      <button class="new-chat-btn" id="newChatBtn">
+        <i class="fas fa-plus"></i>
+        <span>新建求职会话</span>
+      </button>
+
+      <!-- 主导航 -->
+      <nav class="nav-section">
+        <div class="nav-title">功能模块</div>
+        <ul class="nav-list" id="navList">
+          <li class="nav-item active" data-view="upload">
+            <i class="fas fa-file-arrow-up"></i>
+            <span>上传简历</span>
+            <span class="nav-badge">1</span>
+          </li>
+          <li class="nav-item" data-view="search">
+            <i class="fas fa-magnifying-glass"></i>
+            <span>搜索岗位</span>
+            <span class="nav-badge">2</span>
+          </li>
+          <li class="nav-item" data-view="rag">
+            <i class="fas fa-diagram-project"></i>
+            <span>RAG 推荐</span>
+            <span class="nav-badge">3</span>
+          </li>
+          <li class="nav-item" data-view="optimize">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            <span>简历优化</span>
+            <span class="nav-badge">4</span>
+          </li>
+          <li class="nav-item" data-view="agent">
+            <i class="fas fa-robot"></i>
+            <span>Agent 详解</span>
+          </li>
+          <li class="nav-item" data-view="architecture">
+            <i class="fas fa-sitemap"></i>
+            <span>架构说明</span>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- 任务流程指示器 -->
+      <div class="nav-section">
+        <div class="nav-title">任务流程</div>
+        <ol class="task-flow" id="taskFlow">
+          <li class="task-step" data-step="upload">
+            <span class="task-dot"></span>
+            <span class="task-label">解析简历</span>
+          </li>
+          <li class="task-step" data-step="search">
+            <span class="task-dot"></span>
+            <span class="task-label">搜索岗位</span>
+          </li>
+          <li class="task-step" data-step="rag">
+            <span class="task-dot"></span>
+            <span class="task-label">RAG 匹配</span>
+          </li>
+          <li class="task-step" data-step="optimize">
+            <span class="task-dot"></span>
+            <span class="task-label">简历优化</span>
+          </li>
+        </ol>
+      </div>
+
+      <!-- 会话历史 -->
+      <div class="nav-section history-section">
+        <div class="nav-title">
+          <span>会话历史</span>
+          <i class="fas fa-clock-rotate-left"></i>
+        </div>
+        <ul class="history-list" id="historyList">
+          <!-- 由 history.js / app.js 动态填充 -->
+        </ul>
+      </div>
+
+      <!-- 侧边栏底部用户区 -->
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <span class="user-avatar">JP</span>
+          <div class="user-info">
+            <div class="user-name">Demo User</div>
+            <div class="user-plan">Free Plan</div>
+          </div>
+          <i class="fas fa-gear user-setting"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ 中间主工作区 ============ -->
+    <main class="workspace" id="workspace">
+      <!-- 顶部栏 -->
+      <div class="workspace-topbar">
+        <div class="topbar-left">
+          <h1 class="view-title" id="viewTitle">上传简历</h1>
+          <span class="view-subtitle" id="viewSubtitle">
+            上传你的简历，让 AI 自动提取结构化信息
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button class="btn-ghost" title="刷新当前模块" onclick="window.App?.router?.refresh()">
+            <i class="fas fa-rotate-right"></i>
+          </button>
+          <button class="btn-ghost" title="查看帮助">
+            <i class="fas fa-circle-question"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 主内容挂载点 -->
+      <div class="view-root" id="view-root">
+        <!-- 各模块动态渲染到这里 -->
+      </div>
+    </main>
+
+    <!-- ============ 右侧简历面板 ============ -->
+    <section class="resume-panel" id="resume-panel">
+      <div class="resume-head">
+        <div class="resume-title">
+          <i class="fas fa-file-lines"></i>
+          <span>我的简历</span>
+        </div>
+        <div class="resume-tabs" id="resumeTabs">
+          <button class="resume-tab active" data-tab="preview">
+            <i class="far fa-eye"></i><span>预览</span>
+          </button>
+          <button class="resume-tab" data-tab="source">
+            <i class="fas fa-code"></i><span>源码</span>
+          </button>
+          <button class="resume-tab" data-tab="export">
+            <i class="fas fa-download"></i><span>导出</span>
+          </button>
+        </div>
+      </div>
+      <div class="resume-body" id="resume-body">
+        <!-- ResumePanel 动态渲染 -->
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 脚本：顺序加载（config 必须最先） -->
+  <script src="./assets/config.js"></script>
+  <script src="./assets/mock-data.js"></script>
+  <script src="./assets/api.js"></script>
+  <script src="./assets/history.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>
